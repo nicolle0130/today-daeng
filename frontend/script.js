@@ -4,6 +4,8 @@ const regionSelect = document.querySelector("#region");
 const typeSelect = document.querySelector("#type");
 const submitButton = document.querySelector("#submit");
 const message = document.querySelector("#message");
+const notice = document.querySelector("#notice");
+const tones = document.querySelector("#tones");
 const results = document.querySelector("#results");
 
 const RETRY = "장소 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
@@ -25,6 +27,19 @@ function fillSelect(select, rows) {
   select.disabled = false;
 }
 
+function fillTones(rows) {
+  rows.forEach((row, index) => {
+    const label = makeElement("label");
+    const radio = makeElement("input");
+    radio.type = "radio";
+    radio.name = "tone";
+    radio.value = row.code;
+    radio.checked = index === 0;
+    label.append(radio, row.name);
+    tones.append(label);
+  });
+}
+
 function makeCard(item) {
   const card = makeElement("li");
   const noImage = () => makeElement("div", "no-image", "사진이 없어요");
@@ -40,6 +55,7 @@ function makeCard(item) {
   }
   const place = makeElement("div", "place");
   place.append(makeElement("h2", "", item.name), makeElement("p", "address", item.address));
+  place.append(makeElement("p", item.reason ? "reason" : "reason missing", item.reason || "추천 이유를 불러오지 못했어요."));
   card.append(place);
   return card;
 }
@@ -51,6 +67,7 @@ async function loadOptions() {
     if (!response.ok) throw new Error(data.error);
     fillSelect(regionSelect, data.regions);
     fillSelect(typeSelect, data.types);
+    fillTones(data.tones);
     submitButton.disabled = false;
   } catch {
     showMessage("지역 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", true);
@@ -66,6 +83,7 @@ form.addEventListener("submit", async (event) => {
   query.set("type", typeSelect.value);
 
   results.replaceChildren();
+  notice.textContent = "";
   submitButton.disabled = true;
   showMessage("불러오는 중이에요. 잠시만 기다려 주세요.");
   try {
@@ -77,6 +95,7 @@ form.addEventListener("submit", async (event) => {
       showMessage(`${regionName}에서 ${typeName} 조건에 맞는 장소가 없어요. 다른 조건을 골라 보세요.`);
     } else {
       showMessage(`${regionName} ${typeName} ${data.items.length}곳을 찾았어요.`);
+      notice.textContent = data.notice || "";
       results.append(...data.items.map(makeCard));
     }
   } catch {

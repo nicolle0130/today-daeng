@@ -1,0 +1,61 @@
+"""장소 목록 전체를 LLM에 한 번에 보내 장소별 추천 이유를 받는다."""
+import json
+import os
+from pathlib import Path
+
+from openai import OpenAI
+
+# 배포 환경에서도 파일을 찾도록 이 파일의 위치를 기준으로 경로를 정한다.
+PROMPT_FILE = Path(__file__).resolve().parent.parent / "prompts" / "reason.txt"
+
+TONES = {
+    "friend": {"name": "다정한 친구", "guide": "친한 친구에게 권하듯 다정하고 편한 반말"},
+    "guide": {"name": "꼼꼼한 안내원", "guide": "여행 안내원처럼 차분하고 정중한 '~습니다' 말투"},
+}
+
+
+class ReasonError(Exception):
+    """추천 이유를 받지 못했을 때 쓰는 오류"""
+
+
+def build_prompt(places: list[dict], type_name: str, tone: str) -> str:
+    listed = [
+        {"id": number, "name": place["name"], "address": place["address"], "type": type_name}
+        for number, place in enumerate(places, start=1)
+    ]
+    prompt = PROMPT_FILE.read_text(encoding="utf-8")
+    prompt = prompt.replace("{tone}", TONES[tone]["guide"])
+    return prompt.replace("{places}", json.dumps(listed, ensure_ascii=False))
+
+
+def parse_reasons(text: str, count: int) -> list[str | None]:
+    """LLM 답에서 추천 이유만 꺼낸다. 빠진 장소는 None으로 둔다."""
+    try:
+        # 앞뒤에 설명이나 ```json 표시가 붙어도 중괄호 부분만 읽는다.
+        rows = json.loads(text[text.index("{") : text.rindex("}") + 1])["reasons"]
+        found = {int(row["id"]): str(row["reason"]).strip() for row in rows if row.get("reason")}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise ReasonError("LLM 응답을 JSON으로 읽지 못했습니다") from None
+    return [found.get(number) or None for number in range(1, count + 1)]
+
+
+def get_reasons(places: list[dict], type_name: str, tone: str) -> list[str | None]:
+    key = os.getenv("LLM_API_KEY", "").strip()
+    model = os.getenv("LLM_MODEL", "").strip()
+    if not key or not model:
+        raise ReasonError("LLM_API_KEY 또는 LLM_MODEL 환경변수가 없습니다")
+    prompt = build_prompt(places, type_name, tone)
+    try:
+        # LLM_BASE_URL을 비우면 OpenAI 주소를, 적으면 OpenAI 호환 서비스 주소를 쓴다.
+        base_url = os.getenv("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1"
+        client = OpenAI(api_key=key, base_url=base_url, timeout=40, max_retries=1)
+        answer = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+        )
+        text = answer.choices[0].message.content or ""
+    except Exception as error:  # 어떤 이유로 실패해도 장소 목록은 보여 줘야 한다
+        status = getattr(error, "status_code", "")
+        raise ReasonError(f"LLM 호출 실패: {type(error).__name__} {status}".strip()) from None
+    return parse_reasons(text, len(places))

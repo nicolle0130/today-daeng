@@ -20,10 +20,12 @@
       <label>장소 종류
         <select id="type" required disabled><option value="">불러오는 중</option></select>
       </label>
+      <fieldset id="tones"><legend>추천 이유 말투</legend></fieldset>
       <button id="submit" type="submit" disabled>찾기</button>
     </form>
 
     <p id="message" role="status" aria-live="polite">지역과 장소 종류를 고르고 찾기를 눌러 주세요.</p>
+    <p id="notice"></p>
     <ul id="results"></ul>
   </main>
 
