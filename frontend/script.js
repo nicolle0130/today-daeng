@@ -55,6 +55,7 @@ function makeCard(item) {
   }
   const place = makeElement("div", "place");
   place.append(makeElement("h2", "", item.name), makeElement("p", "address", item.address));
+  if (item.weather) place.append(makeElement("p", "weather", item.weather));
   place.append(makeElement("p", item.reason ? "reason" : "reason missing", item.reason || "추천 이유를 불러오지 못했어요."));
   card.append(place);
   return card;
@@ -94,7 +95,7 @@ form.addEventListener("submit", async (event) => {
     } else if (data.items.length === 0) {
       showMessage(`${regionName}에서 ${typeName} 조건에 맞는 장소가 없어요. 다른 조건을 골라 보세요.`);
     } else {
-      showMessage(`${regionName} ${typeName} ${data.items.length}곳을 찾았어요.`);
+      showMessage(`${regionName} ${typeName} ${data.items.length}곳과 주변 날씨를 찾았어요.`);
       notice.textContent = data.notice || "";
       results.append(...data.items.map(makeCard));
     }
