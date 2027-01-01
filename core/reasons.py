@@ -39,16 +39,26 @@ def parse_reasons(text: str, count: int) -> list[str | None]:
     return [found.get(number) or None for number in range(1, count + 1)]
 
 
+def list_models(client: OpenAI) -> str:
+    """모델 이름을 정하지 않았을 때 로그에서 고를 수 있도록 목록을 받는다."""
+    try:
+        return ", ".join(model.id for model in client.models.list())
+    except Exception as error:
+        return f"조회 실패 ({type(error).__name__} {getattr(error, 'status_code', '')})"
+
+
 def get_reasons(places: list[dict], type_name: str, tone: str) -> list[str | None]:
     key = os.getenv("LLM_API_KEY", "").strip()
     model = os.getenv("LLM_MODEL", "").strip()
-    if not key or not model:
-        raise ReasonError("LLM_API_KEY 또는 LLM_MODEL 환경변수가 없습니다")
+    if not key:
+        raise ReasonError("LLM_API_KEY 환경변수가 없습니다")
+    # LLM_BASE_URL을 비우면 OpenAI 주소를, 적으면 OpenAI 호환 서비스 주소를 쓴다.
+    base_url = os.getenv("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1"
+    client = OpenAI(api_key=key, base_url=base_url, timeout=40, max_retries=1)
+    if not model:
+        raise ReasonError(f"LLM_MODEL 환경변수가 없습니다. 쓸 수 있는 모델: {list_models(client)}")
     prompt = build_prompt(places, type_name, tone)
     try:
-        # LLM_BASE_URL을 비우면 OpenAI 주소를, 적으면 OpenAI 호환 서비스 주소를 쓴다.
-        base_url = os.getenv("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1"
-        client = OpenAI(api_key=key, base_url=base_url, timeout=40, max_retries=1)
         answer = client.chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
