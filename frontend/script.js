@@ -94,7 +94,7 @@ form.addEventListener("submit", async (event) => {
     } else if (data.items.length === 0) {
       showMessage(`${regionName}에서 ${typeName} 조건에 맞는 장소가 없어요. 다른 조건을 골라 보세요.`);
     } else {
-      showMessage(`${regionName} ${typeName} ${data.items.length}곳을 찾았어요.`);
+      showMessage(`${regionName} ${typeName} 반려견 동반 장소 ${data.items.length}곳을 찾았어요.`);
       notice.textContent = data.notice || "";
       results.append(...data.items.map(makeCard));
     }
