@@ -46,6 +46,8 @@ def get_places(region: str, place_type: str) -> list[dict]:
                 "name": row["title"],
                 "address": address or "주소 정보 없음",
                 "image": (row.get("firstimage") or "").replace("http://", "https://"),
+                "longitude": row.get("mapx"),
+                "latitude": row.get("mapy"),
             }
         )
     return places[:MAX_PLACES]

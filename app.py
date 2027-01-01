@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from core import places, reasons
+from core import places, reasons, weather
 from core.public_data import PublicDataError
 from core.reasons import ReasonError
 
@@ -48,6 +48,10 @@ def recommend(region: str = "", type: str = "", tone: str = "friend"):
         )
     if not items:
         return {"items": []}
+
+    failed = weather.add_weather(items)  # 실패해도 날씨만 비우고 계속한다
+    if failed:
+        log.warning("날씨 없음: %s곳", failed)
 
     result = {"items": items}
     try:

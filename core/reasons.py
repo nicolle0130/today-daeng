@@ -20,7 +20,7 @@ class ReasonError(Exception):
 
 def build_prompt(places: list[dict], type_name: str, tone: str) -> str:
     listed = [
-        {"id": number, "name": place["name"], "address": place["address"], "type": type_name}
+        {"id": number, "name": place["name"], "address": place["address"], "type": type_name, "weather": place.get("weather")}
         for number, place in enumerate(places, start=1)
     ]
     prompt = PROMPT_FILE.read_text(encoding="utf-8")
