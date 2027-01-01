@@ -1,8 +1,12 @@
 """공공데이터포털 API를 부르는 공통 함수. 장소와 날씨가 같은 방식과 같은 키를 쓴다."""
+import logging
 import os
 from urllib.parse import unquote
 
 import httpx
+
+# httpx는 호출한 주소를 통째로 로그에 남긴다. 주소에 인증키가 들어 있으므로 기록을 끈다.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 class PublicDataError(Exception):

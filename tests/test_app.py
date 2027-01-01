@@ -1,4 +1,5 @@
 """외부 API를 가짜 응답으로 바꿔 정상, 0건, 실패 상황을 확인한다. 실행: python -m pytest"""
+import logging
 from datetime import datetime
 
 import httpx
@@ -107,3 +108,11 @@ def test_grid_and_base_time():
     assert at(2, 20) == ("20270102", "0200")
     assert at(14, 0) == ("20270102", "1100")
     assert at(23, 30) == ("20270102", "2300")
+
+
+def test_key_is_not_logged(caplog):
+    caplog.set_level(logging.INFO)  # 배포 환경처럼 INFO까지 기록하는 상황
+    transport = httpx.MockTransport(lambda request: httpx.Response(200))
+    with httpx.Client(transport=transport) as web:
+        web.get("https://example.com/?serviceKey=secret")
+    assert "secret" not in caplog.text
