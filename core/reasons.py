@@ -59,11 +59,8 @@ def get_reasons(places: list[dict], type_name: str, tone: str) -> list[str | Non
         raise ReasonError(f"LLM_MODEL 환경변수가 없습니다. 쓸 수 있는 모델: {list_models(client)}")
     prompt = build_prompt(places, type_name, tone)
     try:
-        answer = client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            response_format={"type": "json_object"},
-        )
+        # 코디세이 API는 JSON 전용 옵션(response_format)을 지원하지 않아 프롬프트로만 형식을 지정한다.
+        answer = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}])
         text = answer.choices[0].message.content or ""
     except Exception as error:  # 어떤 이유로 실패해도 장소 목록은 보여 줘야 한다
         status = getattr(error, "status_code", "")
