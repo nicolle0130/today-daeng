@@ -67,5 +67,6 @@ def get_reasons(places: list[dict], type_name: str, tone: str) -> list[str | Non
         text = answer.choices[0].message.content or ""
     except Exception as error:  # 어떤 이유로 실패해도 장소 목록은 보여 줘야 한다
         status = getattr(error, "status_code", "")
-        raise ReasonError(f"LLM 호출 실패: {type(error).__name__} {status}".strip()) from None
+        detail = str(getattr(error, "body", None) or "")[:300].replace(key, "[키]")
+        raise ReasonError(f"LLM 호출 실패: {type(error).__name__} {status} {detail}".strip()) from None
     return parse_reasons(text, len(places))
