@@ -1,8 +1,9 @@
 // 화면은 같은 주소의 /api/ 경로만 부른다. 외부 API 주소와 키는 서버에만 있다.
 const form = document.querySelector("#search-form");
 const regionSelect = document.querySelector("#region");
-const typeSelect = document.querySelector("#type");
+const types = document.querySelector("#types");
 const submitButton = document.querySelector("#submit");
+const status = document.querySelector("#status");
 const message = document.querySelector("#message");
 const notice = document.querySelector("#notice");
 const tones = document.querySelector("#tones");
@@ -10,9 +11,19 @@ const results = document.querySelector("#results");
 
 const RETRY = "장소 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
-function showMessage(text, isError = false) {
+// state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 강아지 그림이 상태에 따라 바뀐다.
+function showMessage(text, state) {
   message.textContent = text;
-  message.classList.toggle("error", isError);
+  status.className = state;
+}
+
+function makeDrawing(id) {
+  const drawing = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#${id}`);
+  drawing.setAttribute("aria-hidden", "true");
+  drawing.append(use);
+  return drawing;
 }
 
 function makeElement(tag, className, text) {
@@ -22,27 +33,38 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-function fillSelect(select, rows) {
-  select.replaceChildren(new Option("선택해 주세요", ""), ...rows.map((row) => new Option(row.name, row.code)));
-  select.disabled = false;
+function fillRegions(rows) {
+  regionSelect.replaceChildren(new Option("선택해 주세요", ""), ...rows.map((row) => new Option(row.name, row.code)));
+  regionSelect.disabled = false;
 }
 
-function fillTones(rows) {
+// 그림이 붙은 고르기 단추. 첫 번째를 미리 골라 둔다.
+function fillPicks(box, name, drawingPrefix, rows) {
   rows.forEach((row, index) => {
-    const label = makeElement("label");
+    const label = makeElement("label", "pick");
     const radio = makeElement("input");
     radio.type = "radio";
-    radio.name = "tone";
+    radio.name = name;
     radio.value = row.code;
     radio.checked = index === 0;
-    label.append(radio, row.name);
-    tones.append(label);
+    label.append(radio, makeDrawing(drawingPrefix + row.code), makeElement("span", "", row.name));
+    box.append(label);
   });
 }
 
-function makeCard(item) {
+function weatherDrawing(text) {
+  if (text.includes("눈")) return "sky-snow";
+  if (/비|소나기/.test(text)) return "sky-rain";
+  return text.includes("맑음") ? "sky-sun" : "sky-cloud";
+}
+
+function makeCard(item, tone) {
   const card = makeElement("li");
-  const noImage = () => makeElement("div", "no-image", "사진이 없어요");
+  const noImage = () => {
+    const box = makeElement("div", "no-image");
+    box.append(makeDrawing("paw"), "사진이 없어요");
+    return box;
+  };
   if (item.image) {
     const image = makeElement("img");
     image.src = item.image;
@@ -55,8 +77,15 @@ function makeCard(item) {
   }
   const place = makeElement("div", "place");
   place.append(makeElement("h2", "", item.name), makeElement("p", "address", item.address));
-  if (item.weather) place.append(makeElement("p", "weather", item.weather));
-  place.append(makeElement("p", item.reason ? "reason" : "reason missing", item.reason || "추천 이유를 불러오지 못했어요."));
+  if (item.weather) {
+    const weather = makeElement("p", "weather");
+    weather.append(makeDrawing(weatherDrawing(item.weather)), item.weather);
+    place.append(weather);
+  }
+  const says = makeElement("div", "says");
+  const reason = item.reason || "추천 이유를 불러오지 못했어요.";
+  says.append(makeDrawing(`face-${tone}`), makeElement("p", item.reason ? "reason" : "reason missing", reason));
+  place.append(says);
   card.append(place);
   return card;
 }
@@ -66,42 +95,42 @@ async function loadOptions() {
     const response = await fetch("/api/options");
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
-    fillSelect(regionSelect, data.regions);
-    fillSelect(typeSelect, data.types);
-    fillTones(data.tones);
+    fillRegions(data.regions);
+    fillPicks(types, "type", "type-", data.types);
+    fillPicks(tones, "tone", "face-", data.tones);
     submitButton.disabled = false;
   } catch {
-    showMessage("지역 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", true);
+    showMessage("지역 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", "error");
   }
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const regionName = regionSelect.selectedOptions[0].text;
-  const typeName = typeSelect.selectedOptions[0].text;
+  const typeName = types.querySelector(":checked").closest("label").textContent;
   const query = new URLSearchParams(new FormData(form));
-  query.set("region", regionSelect.value);
-  query.set("type", typeSelect.value);
 
   results.replaceChildren();
   notice.textContent = "";
   submitButton.disabled = true;
-  showMessage("불러오는 중이에요. 잠시만 기다려 주세요.");
+  showMessage("불러오는 중이에요. 잠시만 기다려 주세요.", "loading");
+  status.scrollIntoView({ behavior: "smooth", block: "center" });
   try {
     const response = await fetch(`/api/recommend?${query}`);
     const data = await response.json();
     if (!response.ok) {
-      showMessage(data.error || RETRY, true);
+      showMessage(data.error || RETRY, "error");
     } else if (data.items.length === 0) {
-      showMessage(`${regionName}에서 ${typeName} 조건에 맞는 장소가 없어요. 다른 조건을 골라 보세요.`);
+      showMessage(`${regionName}에서 ${typeName} 조건에 맞는 장소가 없어요. 다른 조건을 골라 보세요.`, "empty");
     } else {
       const found = data.items.some((item) => item.weather) ? "곳과 주변 날씨를" : "곳을";
-      showMessage(`${regionName} ${typeName} 반려견 동반 장소 ${data.items.length}${found} 찾았어요.`);
+      showMessage(`${regionName} ${typeName} 반려견 동반 장소 ${data.items.length}${found} 찾았어요.`, "found");
       notice.textContent = data.notice || "";
-      results.append(...data.items.map(makeCard));
+      results.append(...data.items.map((item) => makeCard(item, query.get("tone"))));
+      status.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   } catch {
-    showMessage(RETRY, true);
+    showMessage(RETRY, "error");
   } finally {
     submitButton.disabled = false;
   }
