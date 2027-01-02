@@ -10,7 +10,7 @@ const tones = document.querySelector("#tones");
 const results = document.querySelector("#results");
 
 // 말투마다 맡은 강아지 사진
-const DOGS = { friend: "/images/janggun.webp", guide: "/images/songgun.webp" };
+const DOGS = { neighbor: "/images/janggun.webp", guide: "/images/songgun.webp" };
 const RETRY = "장소 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
 // state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 기다릴 때는 캠핑카가 달린다.

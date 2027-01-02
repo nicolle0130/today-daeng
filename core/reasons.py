@@ -9,7 +9,7 @@ from openai import OpenAI
 PROMPT_FILE = Path(__file__).resolve().parent.parent / "prompts" / "reason.txt"
 
 TONES = {
-    "friend": {"name": "다정한 친구", "guide": "친한 친구에게 권하듯 다정하고 편한 반말"},
+    "neighbor": {"name": "다정한 이웃", "guide": "친절한 이웃이 권하듯 다정하고 부드러운 '~요' 존댓말. 반말은 쓰지 않음"},
     "guide": {"name": "꼼꼼한 안내원", "guide": "여행 안내원처럼 차분하고 정중한 '~습니다' 말투"},
 }
 

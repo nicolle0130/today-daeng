@@ -95,8 +95,9 @@ def test_parse_reasons():
 
 def test_prompt_has_tone_and_weather():
     row = [{"name": "가", "address": "나", "weather": "15시 예보 맑음, 3℃"}]
-    friend, guide = (reasons.build_prompt(row, "관광지", tone) for tone in ("friend", "guide"))
-    assert friend != guide and "맑음" in friend and "{tone}" not in friend and "{places}" not in friend
+    neighbor, guide = (reasons.build_prompt(row, "관광지", tone) for tone in ("neighbor", "guide"))
+    assert neighbor != guide and "맑음" in neighbor and "{tone}" not in neighbor and "{places}" not in neighbor
+    assert "존댓말" in neighbor
 
 
 def test_grid_and_base_time():

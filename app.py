@@ -36,7 +36,7 @@ def options():
 
 
 @app.get("/api/recommend")
-def recommend(region: str = "", type: str = "", tone: str = "friend"):
+def recommend(region: str = "", type: str = "", tone: str = "neighbor"):
     if not region.isdigit() or type not in places.PLACE_TYPES or tone not in reasons.TONES:
         return JSONResponse({"items": [], "error": "지역, 장소 종류, 말투를 선택해 주세요."}, status_code=400)
     try:
