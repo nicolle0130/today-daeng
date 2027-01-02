@@ -50,4 +50,6 @@ def get_places(region: str, place_type: str) -> list[dict]:
                 "latitude": row.get("mapy"),
             }
         )
+    # 사진이 등록된 곳을 먼저 보여 준다. 같은 조건끼리는 API가 준 순서를 지킨다.
+    places.sort(key=lambda place: not place["image"])
     return places[:MAX_PLACES]

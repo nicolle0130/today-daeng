@@ -1,6 +1,7 @@
 // 화면은 같은 주소의 /api/ 경로만 부른다. 외부 API 주소와 키는 서버에만 있다.
 const form = document.querySelector("#search-form");
 const regionSelect = document.querySelector("#region");
+const guide = document.querySelector("#guide");
 const types = document.querySelector("#types");
 const submitButton = document.querySelector("#submit");
 const status = document.querySelector("#status");
@@ -9,9 +10,11 @@ const notice = document.querySelector("#notice");
 const tones = document.querySelector("#tones");
 const results = document.querySelector("#results");
 
+// 말투마다 맡은 강아지 사진
+const GUIDES = { friend: "/images/janggun.webp", guide: "/images/songgun.webp" };
 const RETRY = "장소 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
-// state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 강아지 그림이 상태에 따라 바뀐다.
+// state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 기다릴 때는 발자국이 차례로 나온다.
 function showMessage(text, state) {
   message.textContent = text;
   status.className = state;
@@ -38,16 +41,18 @@ function fillRegions(rows) {
   regionSelect.disabled = false;
 }
 
-// 그림이 붙은 고르기 단추. 첫 번째를 미리 골라 둔다.
+// 고르기 단추. 첫 번째를 미리 골라 둔다.
 function fillPicks(box, name, drawingPrefix, rows) {
   rows.forEach((row, index) => {
-    const label = makeElement("label", "pick");
+    const label = makeElement("label", `pick ${name}-${row.code}`);
     const radio = makeElement("input");
     radio.type = "radio";
     radio.name = name;
     radio.value = row.code;
     radio.checked = index === 0;
-    label.append(radio, makeDrawing(drawingPrefix + row.code), makeElement("span", "", row.name));
+    label.append(radio);
+    if (drawingPrefix) label.append(makeDrawing(drawingPrefix + row.code));
+    label.append(makeElement("span", "", row.name));
     box.append(label);
   });
 }
@@ -59,21 +64,17 @@ function weatherDrawing(text) {
 }
 
 function makeCard(item, tone) {
-  const card = makeElement("li");
-  const noImage = () => {
-    const box = makeElement("div", "no-image");
-    box.append(makeDrawing("paw"), "사진이 없어요");
-    return box;
-  };
+  const card = makeElement("li", `by-${tone}`);
+  const noImage = (text) => makeElement("div", "no-image", text);
   if (item.image) {
     const image = makeElement("img");
     image.src = item.image;
     image.alt = item.name;
     image.loading = "lazy";
-    image.onerror = () => image.replaceWith(noImage());
+    image.onerror = () => image.replaceWith(noImage("사진을 불러오지 못했어요"));
     card.append(image);
   } else {
-    card.append(noImage());
+    card.append(noImage("등록된 사진이 없어요"));
   }
   const place = makeElement("div", "place");
   place.append(makeElement("h2", "", item.name), makeElement("p", "address", item.address));
@@ -82,10 +83,8 @@ function makeCard(item, tone) {
     weather.append(makeDrawing(weatherDrawing(item.weather)), item.weather);
     place.append(weather);
   }
-  const says = makeElement("div", "says");
   const reason = item.reason || "추천 이유를 불러오지 못했어요.";
-  says.append(makeDrawing(`face-${tone}`), makeElement("p", item.reason ? "reason" : "reason missing", reason));
-  place.append(says);
+  place.append(makeElement("p", item.reason ? "reason" : "reason missing", reason));
   card.append(place);
   return card;
 }
@@ -97,12 +96,16 @@ async function loadOptions() {
     if (!response.ok) throw new Error(data.error);
     fillRegions(data.regions);
     fillPicks(types, "type", "type-", data.types);
-    fillPicks(tones, "tone", "face-", data.tones);
+    fillPicks(tones, "tone", "", data.tones);
     submitButton.disabled = false;
   } catch {
     showMessage("지역 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", "error");
   }
 }
+
+tones.addEventListener("change", (event) => {
+  guide.src = GUIDES[event.target.value];
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

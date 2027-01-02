@@ -116,3 +116,9 @@ def test_key_is_not_logged(caplog):
     with httpx.Client(transport=transport) as web:
         web.get("https://example.com/?serviceKey=secret")
     assert "secret" not in caplog.text
+
+
+def test_places_with_photo_come_first(monkeypatch):
+    rows = [{"title": "가"}, {"title": "나", "firstimage": "http://a/1.jpg"}, {"title": "다"}, {"title": "라", "firstimage": "http://a/2.jpg"}]
+    monkeypatch.setattr(public_data, "call", lambda *args: rows)
+    assert [item["name"] for item in places.get_places("41", "32")] == ["나", "라", "가", "다"]

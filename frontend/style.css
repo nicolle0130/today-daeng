@@ -1,93 +1,134 @@
+/* 종이 공작 스크랩북. 4-1 과제 "산책일기"의 색과 소품을 이어 쓴다.
+   머스터드: 다정한 친구, 하늘색: 꼼꼼한 안내원, 벽돌색: 주요 단추 */
 :root {
-  --ink: #2f3b36;
-  --soft: #5a6862;
-  --pink: #c93a72;
-  --blush: #ffe4ec;
-  --petal: #f4c3d3;
-  --mint: #e3f1e7;
-  --white: #fffdfd;
+  --ink: #4a2416;
+  --soft: #7a5440;
+  --paper: #fbead0;
+  --page: #fff4e1;
+  --mustard: #f5cd66;
+  --sky: #a9cfea;
+  --coral: #ef8f78;
+  --brick: #a9442f;
+  --green: #9db25c;
+  --shade: 0 2px 2px rgb(94 56 28 / 22%), 0 6px 12px rgb(94 56 28 / 18%);
 }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 17px; line-height: 1.65; color: var(--ink); background: #fff5f8; word-break: keep-all; }
-h1, h2, legend, .region, button, .pick { font-family: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-weight: 400; }
+body { margin: 0; font: 17px/1.65 "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--ink); background: var(--paper) url(/images/paper.webp); background-blend-mode: multiply; word-break: keep-all; }
+h1, h2, legend, .strip, button, .pick, .region { font-family: "Jua", "Malgun Gothic", sans-serif; font-weight: 400; }
+img { display: block; }
 
-header { position: relative; height: 400px; overflow: hidden; background: #ffdbe6; }
-.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.title { position: relative; max-width: 960px; margin: 0 auto; padding: 56px 20px 0; }
-h1 { margin: 0; font-size: 4.25rem; line-height: 1.1; }
-.tagline { margin: 10px 0 0; font-size: 1.2rem; }
+header, main { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: center; padding-top: 28px; }
+.map { width: 100%; height: auto; filter: drop-shadow(0 0 1px #fff4e1) drop-shadow(0 0 5px #fff4e1) drop-shadow(0 4px 5px rgb(94 56 28 / 30%)); }
+.title { position: relative; display: grid; justify-items: center; padding-top: 84px; }
+.scene { position: absolute; inset: 0; }
+.scene img { position: absolute; }
+.scene img:not(.tape) { filter: drop-shadow(0 2px 3px rgb(94 56 28 / 30%)); }
+.tree-left { left: 0; top: 14px; width: 190px; }
+.tree-right { right: 0; top: 20px; width: 158px; }
+.scene .tape { left: 34%; top: 0; width: 128px; transform: rotate(-14deg); }
+h1 { position: relative; margin: 0; font-size: 6rem; line-height: 1; white-space: nowrap; -webkit-text-stroke: 26px var(--page); paint-order: stroke fill; filter: drop-shadow(0 3px 3px rgb(94 56 28 / 32%)); padding: 14px 20px; }
+.stamp { position: absolute; right: 12px; top: 158px; width: 62px; transform: rotate(10deg); }
+.strip { position: relative; isolation: isolate; display: inline-block; padding: 5px 18px; font-size: 1.1rem; }
+.strip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--mustard) url(/images/paper.webp); background-blend-mode: multiply; border-radius: 3px; filter: url(#torn) drop-shadow(0 2px 2px rgb(94 56 28 / 25%)); }
+.strip.sky::before { background-color: var(--sky); }
+.tagline { margin: 12px 0 0; padding: 9px 34px; font-size: 1.45rem; }
 
-main { max-width: 960px; margin: -116px auto 0; padding: 0 20px 48px; position: relative; }
-.search { position: relative; }
-.peek { position: absolute; right: 44px; top: -74px; display: flex; gap: 6px; }
-.peek svg { width: 92px; height: 95px; }
-form { position: relative; display: grid; gap: 22px; background: var(--white); border: 3px solid var(--ink); border-radius: 28px; padding: 28px 30px; }
-.region { display: grid; gap: 8px; font-size: 1.2rem; max-width: 380px; }
-select { font: 1.05rem "Gowun Dodum", "Malgun Gothic", sans-serif; height: 50px; padding: 0 14px; border: 2px solid var(--petal); border-radius: 16px; background: #fff; color: inherit; width: 100%; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-legend { padding: 0; margin-bottom: 8px; font-size: 1.2rem; }
-.pick { position: relative; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 6px 18px 6px 12px; border: 2px solid var(--petal); border-radius: 999px; background: #fff; font-size: 1.08rem; cursor: pointer; }
+main { padding-bottom: 48px; margin-top: 22px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pick { position: relative; cursor: pointer; }
 .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pick svg { width: 30px; height: 30px; flex: none; }
-#tones .pick svg { width: 42px; height: 43px; }
-.pick:hover { background: var(--blush); }
-.pick:has(:checked) { border-color: var(--pink); background: var(--blush); color: #9c2455; box-shadow: inset 0 0 0 1px var(--pink); }
-.icon { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-button { display: flex; align-items: center; justify-content: center; gap: 10px; height: 58px; border: 0; border-radius: 20px; background: var(--pink); color: #fff; font-size: 1.4rem; cursor: pointer; transition: transform .12s; }
-button svg { width: 26px; height: 26px; }
-button:hover:enabled { background: #b52f63; }
-button:active:enabled { transform: scale(.98); }
-button:disabled { background: #7c8781; cursor: default; }
+
+/* 강아지 이름표: 서류철 탭 */
+#tones { display: flex; align-items: flex-end; padding: 0 26px; }
+#tones legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#tones .pick { flex: 0 1 270px; display: grid; place-items: center; height: 62px; margin-top: 14px; font-size: 1.45rem; border-radius: 16px 20px 0 0; background: var(--mustard) url(/images/paper.webp); background-blend-mode: multiply; box-shadow: 0 -1px 3px rgb(94 56 28 / 25%); }
+#tones .pick::before { content: ""; position: absolute; left: 14px; top: -11px; width: 44%; height: 22px; border-radius: 12px 14px 0 0; background: inherit; background-blend-mode: inherit; z-index: 0; }
+#tones .pick span { position: relative; }
+#tones .tone-guide { background-color: var(--sky); }
+#tones .pick:has(:checked) { height: 78px; z-index: 1; }
+#tones .pick:has(:checked) span { text-decoration: underline wavy var(--brick) 2px; text-underline-offset: 7px; }
+
+.board { padding: 16px; border-radius: 26px; background: var(--green) url(/images/paper.webp); background-blend-mode: multiply; box-shadow: var(--shade); position: relative; z-index: 2; }
+.page { position: relative; isolation: isolate; display: grid; grid-template-columns: 250px 1fr; gap: 30px; align-items: center; padding: 40px 32px 30px; }
+.page::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 16px; background: var(--page) url(/images/paper.webp); background-blend-mode: multiply; filter: url(#torn) drop-shadow(0 2px 3px rgb(60 60 20 / 35%)); }
+.rings { position: absolute; left: 8%; right: 8%; top: -28px; display: flex; justify-content: space-between; }
+.rings i { width: 15px; height: 46px; border-radius: 8px; background: linear-gradient(90deg, #c47a48, #e5a673 45%, #b96e3e); box-shadow: 0 3px 3px rgb(60 40 20 / 35%); }
+.guide img { width: 100%; height: auto; transform: rotate(-2deg); }
+.fields { display: grid; gap: 20px; }
+.region { display: grid; gap: 9px; justify-items: start; }
+select { width: 100%; max-width: 360px; height: 52px; padding: 0 14px; font: 1.1rem "Gowun Dodum", "Malgun Gothic", sans-serif; color: inherit; background: #fffaf0; border: 2px solid #d9b98d; border-radius: 12px; }
+legend { padding: 0; margin-bottom: 11px; }
+#types .pick { display: inline-flex; align-items: center; gap: 8px; margin: 0 8px 10px 0; padding: 7px 17px 7px 11px; font-size: 1.12rem; border-radius: 13px; background: #fffaf0; box-shadow: 0 1px 2px rgb(94 56 28 / 30%), 0 3px 6px rgb(94 56 28 / 12%); }
+#types .pick svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 1px rgb(94 56 28 / 40%)); }
+#types .pick:hover { background: #fff1d3; }
+#types .pick:has(:checked) { background: #f9d8c9; box-shadow: inset 0 0 0 3px var(--brick); }
+button { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; height: 78px; margin-top: 18px; border: 0; border-radius: 30px; font-size: 2rem; color: #fff8ea; background: var(--brick) url(/images/paper.webp); background-blend-mode: multiply; box-shadow: var(--shade); cursor: pointer; position: relative; }
+button::after { content: ""; position: absolute; right: 34px; bottom: 0; width: 58px; height: 47px; background: url(/images/grass.webp) center/contain no-repeat; }
+button svg { width: 36px; height: 36px; }
+button:hover:enabled { background-color: #963a27; }
+button:active:enabled { transform: translateY(2px); }
+button:disabled { background-color: #a08b7c; cursor: default; }
 :focus-visible, .pick:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-#status { scroll-margin: 20px; display: flex; align-items: center; gap: 18px; margin: 30px 0 18px; font-size: 1.12rem; }
+#status { scroll-margin: 20px; margin: 30px 0 22px; text-align: center; font-size: 1.15rem; }
 #message { margin: 0; }
-.walker { width: 120px; height: 95px; flex: none; }
-#status.found .walker { display: none; }
-#status.error #message { color: #9b1c31; font-weight: 700; }
-#status.loading, #status.empty, #status.error { flex-direction: column; text-align: center; padding: 20px 0 28px; }
-#status.loading .walker, #status.empty .walker, #status.error .walker { width: 180px; height: 142px; }
-.leg { transform-box: fill-box; transform-origin: top; }
-.loading .walker { animation: bounce .5s ease-in-out infinite alternate; }
-.loading .leg.a { animation: step .5s ease-in-out infinite alternate; }
-.loading .leg.b { animation: step .5s ease-in-out infinite alternate-reverse; }
-@keyframes step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
-@keyframes bounce { to { transform: translateY(-5px); } }
-#notice { margin: 0 0 20px; padding: 12px 18px; background: #fff0d9; border-radius: 16px; color: #6b4410; }
+.trail { display: none; justify-content: center; gap: 20px; margin-bottom: 18px; }
+.trail img { width: 58px; transform: rotate(78deg); }
+.trail img:nth-child(even) { transform: rotate(102deg) translateX(-24px); }
+#status.loading { padding: 34px 0; }
+.loading .trail { display: flex; }
+.loading .trail img { animation: paw 1.6s infinite both; }
+.loading .trail img:nth-child(2) { animation-delay: .3s; }
+.loading .trail img:nth-child(3) { animation-delay: .6s; }
+.loading .trail img:nth-child(4) { animation-delay: .9s; }
+@keyframes paw { 0%, 100% { opacity: .12; } 30%, 60% { opacity: 1; } }
+#status.error #message { color: #96291a; font-weight: 700; }
+#notice { margin: 0 auto 24px; padding: 11px 20px; max-width: max-content; background: #fbdccf; border-radius: 10px; box-shadow: 0 1px 3px rgb(94 56 28 / 30%); }
 #notice:empty { display: none; }
 
-#results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 26px 22px; }
-#results li { display: flex; flex-direction: column; background: var(--white); border: 2px solid var(--petal); border-radius: 24px; padding: 12px; }
-#results img, .no-image { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 15px; background: var(--mint); }
-.no-image { display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--soft); }
-.no-image svg { width: 40px; height: 40px; color: #8fc0a0; }
-.place { display: flex; flex-direction: column; flex: 1; padding: 14px 8px 6px; }
-.place h2 { margin: 0 0 2px; font-size: 1.4rem; line-height: 1.35; }
-.address { margin: 0; color: var(--soft); font-size: .95rem; line-height: 1.5; }
-.weather { display: flex; align-items: center; gap: 6px; align-self: flex-start; margin: 10px 0 0; padding: 3px 14px 3px 8px; background: var(--mint); border-radius: 999px; font-size: .95rem; }
-.weather svg { width: 26px; height: 26px; }
-.says { display: flex; align-items: flex-end; gap: 12px; margin-top: auto; padding-top: 16px; }
-.says svg { width: 48px; height: 50px; flex: none; }
-.reason { position: relative; flex: 1; margin: 0; padding: 12px 15px; background: var(--blush); border-radius: 18px 18px 18px 0; line-height: 1.6; }
-.reason::before { content: ""; position: absolute; left: -10px; bottom: 0; border: 10px solid transparent; border-bottom-color: var(--blush); border-left: 0; }
+#results { list-style: none; margin: 0; padding: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 42px 26px; }
+#results li { position: relative; display: flex; flex-direction: column; padding: 15px; background: var(--page) url(/images/paper.webp); background-blend-mode: multiply; border-radius: 5px; box-shadow: var(--shade); }
+#results li::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -20px; width: 122px; height: 47px; margin-left: -61px; transform: rotate(-4deg); background: url(/images/tape-yellow.webp) center/contain no-repeat; }
+#results li.by-guide::before { background-image: url(/images/tape-blue.webp); }
+#results li:nth-child(even)::before { transform: rotate(5deg); }
+#results img, .no-image { width: 100%; height: 190px; object-fit: cover; border-radius: 3px; background: #dfe6bf; }
+.no-image { display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--ink); }
+.no-image::before { content: ""; width: 84px; height: 84px; background: url(/images/paw-yellow.webp) center/contain no-repeat; }
+.place { display: flex; flex-direction: column; flex: 1; padding: 14px 5px 4px; }
+.place h2 { margin: 0; font-size: 1.5rem; line-height: 1.3; }
+.address { margin: 3px 0 0; color: var(--soft); font-size: .95rem; line-height: 1.5; }
+.weather { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 11px 0 0; padding: 2px 14px 2px 8px; font-size: .98rem; background: #d7e8f3; border-radius: 7px; transform: rotate(-.6deg); box-shadow: 0 1px 2px rgb(94 56 28 / 25%); }
+.weather svg { width: 27px; height: 27px; }
+.reason { margin: 14px 0 0; font: 700 1.28rem/32px "Gaegu", "Malgun Gothic", sans-serif; background: repeating-linear-gradient(transparent 0 30.5px, #e3c49c 30.5px 32px); }
 .reason.missing { color: var(--soft); }
 
-footer { background: #cfe6d5; padding: 26px 20px 30px; text-align: center; font-size: .95rem; }
-footer p { margin: 4px 0; }
-footer svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; color: var(--pink); }
+footer { margin-top: 20px; padding: 24px 20px 30px; text-align: center; font-size: .95rem; background: var(--green) url(/images/paper.webp); background-blend-mode: multiply; }
+footer p { margin: 3px 0; }
 
-@media (max-width: 640px) {
-  header { height: 350px; }
-  .clouds { display: none; }
-  .title { padding-top: 36px; }
-  h1 { font-size: 3.1rem; }
-  .tagline { font-size: 1.05rem; }
-  .peek { right: 18px; top: -58px; }
-  .peek svg { width: 72px; height: 75px; }
-  form { padding: 22px 18px; border-radius: 24px; }
-  .region { max-width: none; }
-  #types { display: grid; grid-template-columns: 1fr 1fr; }
-  #types legend { grid-column: 1 / -1; }
-  #tones .pick { flex: 1 1 100%; }
+@media (max-width: 860px) {
+  header { grid-template-columns: 1fr; justify-items: center; }
+  .title { width: min(100%, 540px); }
+  .map { max-width: 330px; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 640px) {
+  header, main { padding-left: 14px; padding-right: 14px; }
+  header { padding-top: 16px; }
+  .map { display: none; }
+  .title { padding-top: 62px; }
+  .tree-left { width: 124px; }
+  .tree-right { width: 104px; }
+  .scene .tape { width: 92px; }
+  h1 { font-size: 3.9rem; -webkit-text-stroke-width: 18px; }
+  .stamp { width: 46px; top: 108px; right: 6px; }
+  .tagline { font-size: 1.15rem; padding: 7px 24px; }
+  #tones { padding: 0 14px; }
+  #tones .pick { flex: 1; font-size: 1.15rem; }
+  .board { padding: 11px; border-radius: 20px; }
+  .page { grid-template-columns: 1fr; gap: 14px; padding: 32px 16px 20px; }
+  .guide { justify-self: center; width: 170px; }
+  #types .pick { width: calc(50% - 4px); margin: 0 0 8px; }
+  #types .pick:nth-of-type(odd) { margin-right: 8px; }
+  button { height: 66px; font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .loading .trail img { animation: none; } }
