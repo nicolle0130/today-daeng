@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>오늘같이댕 | 반려견 동반 여행지 추천</title>
-  <link rel="icon" href="/images/paw-yellow.webp">
+  <link rel="icon" href="/images/type-38.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&family=Jua&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -15,12 +15,6 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <filter id="torn" x="-3%" y="-8%" width="106%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
-      <symbol id="type-12" viewBox="0 0 40 40"><path fill="#8aa83f" d="M2 33 14 12l7 11 6-8 11 18z"/><path fill="#6c8c34" d="M14 12l5 8-5 3-5-2z"/><circle cx="31" cy="9" r="4.5" fill="#f2b93b"/></symbol>
-      <symbol id="type-14" viewBox="0 0 40 40"><path fill="#c96f4a" d="M3 15 20 5l17 10z"/><path fill="#e9c9a0" d="M6 16h28v16H6z"/><path fill="#a9573a" d="M10 18h4v13h-4zM18 18h4v13h-4zM26 18h4v13h-4zM4 32h32v4H4z"/></symbol>
-      <symbol id="type-28" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#f2b93b"/><path d="M9 10c8 6 8 14 0 20M31 10c-8 6-8 14 0 20" stroke="#fff3dc" stroke-width="3" fill="none"/></symbol>
-      <symbol id="type-32" viewBox="0 0 40 40"><path fill="#f6e3c3" d="M7 17h26v18H7z"/><path fill="#d9634d" d="M2 20 20 4l18 16-3 3L20 10 5 23z"/><path fill="#8a5a3a" d="M16 24h8v11h-8z"/></symbol>
-      <symbol id="type-38" viewBox="0 0 40 40"><path fill="#7fb2d6" d="M6 14h28l3 22H3z"/><path d="M13 19v-7c0-9 14-9 14 0v7" stroke="#4a2416" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
-      <symbol id="type-39" viewBox="0 0 40 40"><path fill="#d9634d" d="M3 19h34c0 9-6 14-11 15H14C9 33 3 28 3 19z"/><path d="M14 14c-4-3 4-5 0-9M24 14c-4-3 4-5 0-9" stroke="#8a5a3a" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
       <symbol id="sky-sun" viewBox="0 0 40 40"><circle cx="20" cy="20" r="8" fill="#ffc24d"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5" stroke="#f0a520" stroke-width="3" stroke-linecap="round"/></symbol>
       <symbol id="sky-cloud" viewBox="0 0 40 40"><path d="M11 31a7 7 0 0 1 0-14 10 10 0 0 1 19-1 7.5 7.5 0 0 1 0 15z" fill="#c9d8e4" stroke="#7d93a3" stroke-width="2.5"/></symbol>
       <symbol id="sky-rain" viewBox="0 0 40 40"><path d="M11 25a7 7 0 0 1 0-14 10 10 0 0 1 19-1 7.5 7.5 0 0 1 0 15z" fill="#c9d8e4" stroke="#7d93a3" stroke-width="2.5"/><path d="M13 30l-2 5M21 30l-2 5M29 30l-2 5" stroke="#4b8fc4" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -29,36 +23,32 @@
   </svg>
 
   <header>
+    <img class="scene" src="/images/hero.webp" alt="" width="2400" height="760">
     <div class="title">
-      <div class="scene"><img class="tree-left" src="/images/tree-left.webp" alt=""><img class="tree-right" src="/images/tree-right.webp" alt=""><img class="tape" src="/images/tape-blue.webp" alt=""></div>
       <h1>오늘같이댕</h1>
-      <img class="stamp" src="/images/paw-coral.webp" alt="">
-      <p class="strip tagline">오늘은 어디로 같이 갈까요</p>
+      <p class="strip">댕댕이랑 어디로 떠나 볼까요</p>
     </div>
-    <img class="map" src="/images/map.webp" alt="" width="498" height="427">
   </header>
 
   <main>
     <form id="search-form">
-      <fieldset id="tones"><legend>추천해 줄 강아지</legend></fieldset>
-      <div class="board">
-        <div class="page">
-          <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="guide"><img id="guide" src="/images/janggun.webp" alt=""></div>
-          <div class="fields">
-            <label class="region"><span class="strip">지역</span>
-              <select id="region" name="region" required disabled><option value="">불러오는 중</option></select>
-            </label>
-            <fieldset id="types"><legend><span class="strip sky">장소 종류</span></legend></fieldset>
-          </div>
+      <div class="handle" aria-hidden="true"></div>
+      <div class="suitcase">
+        <i class="strap" aria-hidden="true"></i><i class="strap" aria-hidden="true"></i>
+        <div class="lining">
+          <fieldset id="tones"><legend>누구한테 추천받을까요?</legend></fieldset>
+          <label class="region"><span class="label">어디로 갈까요?</span>
+            <select id="region" name="region" required disabled><option value="">불러오는 중</option></select>
+          </label>
+          <fieldset id="types"><legend>가서 뭐 할까요?</legend></fieldset>
         </div>
       </div>
-      <button id="submit" type="submit" disabled><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><ellipse cx="20" cy="27" rx="10" ry="8.5"/><ellipse cx="7" cy="18" rx="4" ry="5.5"/><ellipse cx="15" cy="9" rx="4.2" ry="6"/><ellipse cx="25" cy="9" rx="4.2" ry="6"/><ellipse cx="33" cy="18" rx="4" ry="5.5"/></g></svg>찾기</button>
+      <button id="submit" type="submit" disabled><img src="/images/plane.webp" alt=""><span>여행지 찾기</span></button>
     </form>
 
     <div id="status" class="idle">
-      <div class="trail" aria-hidden="true"><img src="/images/paw-coral.webp" alt=""><img src="/images/paw-coral.webp" alt=""><img src="/images/paw-coral.webp" alt=""><img src="/images/paw-coral.webp" alt=""></div>
-      <p id="message" role="status" aria-live="polite">지역을 고르고 찾기를 눌러 주세요.</p>
+      <div class="trip" aria-hidden="true"><img src="/images/van.webp" alt=""></div>
+      <p id="message" role="status" aria-live="polite">가방을 다 챙겼으면 여행지 찾기를 눌러 주세요.</p>
     </div>
     <p id="notice"></p>
     <ul id="results"></ul>

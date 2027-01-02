@@ -1,7 +1,6 @@
 // 화면은 같은 주소의 /api/ 경로만 부른다. 외부 API 주소와 키는 서버에만 있다.
 const form = document.querySelector("#search-form");
 const regionSelect = document.querySelector("#region");
-const guide = document.querySelector("#guide");
 const types = document.querySelector("#types");
 const submitButton = document.querySelector("#submit");
 const status = document.querySelector("#status");
@@ -11,10 +10,10 @@ const tones = document.querySelector("#tones");
 const results = document.querySelector("#results");
 
 // 말투마다 맡은 강아지 사진
-const GUIDES = { friend: "/images/janggun.webp", guide: "/images/songgun.webp" };
+const DOGS = { friend: "/images/janggun.webp", guide: "/images/songgun.webp" };
 const RETRY = "장소 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
-// state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 기다릴 때는 발자국이 차례로 나온다.
+// state: idle(처음), loading(기다림), found(찾음), empty(0건), error(실패). 기다릴 때는 캠핑카가 달린다.
 function showMessage(text, state) {
   message.textContent = text;
   status.className = state;
@@ -27,6 +26,13 @@ function makeDrawing(id) {
   drawing.setAttribute("aria-hidden", "true");
   drawing.append(use);
   return drawing;
+}
+
+function makePicture(source, className) {
+  const picture = makeElement("img", className);
+  picture.src = source;
+  picture.alt = ""; // 꾸밈 그림이라 읽어 주지 않는다
+  return picture;
 }
 
 function makeElement(tag, className, text) {
@@ -42,7 +48,7 @@ function fillRegions(rows) {
 }
 
 // 고르기 단추. 첫 번째를 미리 골라 둔다.
-function fillPicks(box, name, drawingPrefix, rows) {
+function fillPicks(box, name, pictureOf, rows) {
   rows.forEach((row, index) => {
     const label = makeElement("label", `pick ${name}-${row.code}`);
     const radio = makeElement("input");
@@ -50,9 +56,7 @@ function fillPicks(box, name, drawingPrefix, rows) {
     radio.name = name;
     radio.value = row.code;
     radio.checked = index === 0;
-    label.append(radio);
-    if (drawingPrefix) label.append(makeDrawing(drawingPrefix + row.code));
-    label.append(makeElement("span", "", row.name));
+    label.append(radio, makePicture(pictureOf(row.code)), makeElement("span", "", row.name));
     box.append(label);
   });
 }
@@ -63,8 +67,9 @@ function weatherDrawing(text) {
   return text.includes("맑음") ? "sky-sun" : "sky-cloud";
 }
 
-function makeCard(item, tone) {
-  const card = makeElement("li", `by-${tone}`);
+// 장소 하나를 엽서 한 장으로 만든다. 우표는 고른 장소 종류, 작은 사진은 추천한 강아지다.
+function makeCard(item, type, tone) {
+  const card = makeElement("li");
   const noImage = (text) => makeElement("div", "no-image", text);
   if (item.image) {
     const image = makeElement("img");
@@ -77,14 +82,16 @@ function makeCard(item, tone) {
     card.append(noImage("등록된 사진이 없어요"));
   }
   const place = makeElement("div", "place");
-  place.append(makeElement("h2", "", item.name), makeElement("p", "address", item.address));
+  place.append(makePicture(`/images/type-${type}.webp`, "stamp"), makeElement("h2", "", item.name), makeElement("p", "address", item.address));
   if (item.weather) {
     const weather = makeElement("p", "weather");
     weather.append(makeDrawing(weatherDrawing(item.weather)), item.weather);
     place.append(weather);
   }
   const reason = item.reason || "추천 이유를 불러오지 못했어요.";
-  place.append(makeElement("p", item.reason ? "reason" : "reason missing", reason));
+  const says = makeElement("div", `says by-${tone}`);
+  says.append(makePicture(DOGS[tone]), makeElement("p", item.reason ? "reason" : "reason missing", reason));
+  place.append(says);
   card.append(place);
   return card;
 }
@@ -95,17 +102,13 @@ async function loadOptions() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     fillRegions(data.regions);
-    fillPicks(types, "type", "type-", data.types);
-    fillPicks(tones, "tone", "", data.tones);
+    fillPicks(types, "type", (code) => `/images/type-${code}.webp`, data.types);
+    fillPicks(tones, "tone", (code) => DOGS[code], data.tones);
     submitButton.disabled = false;
   } catch {
     showMessage("지역 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.", "error");
   }
 }
-
-tones.addEventListener("change", (event) => {
-  guide.src = GUIDES[event.target.value];
-});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -116,7 +119,7 @@ form.addEventListener("submit", async (event) => {
   results.replaceChildren();
   notice.textContent = "";
   submitButton.disabled = true;
-  showMessage("불러오는 중이에요. 잠시만 기다려 주세요.", "loading");
+  showMessage("여행지를 찾으러 달려가는 중이에요.", "loading");
   status.scrollIntoView({ behavior: "smooth", block: "center" });
   try {
     const response = await fetch(`/api/recommend?${query}`);
@@ -129,7 +132,7 @@ form.addEventListener("submit", async (event) => {
       const found = data.items.some((item) => item.weather) ? "곳과 주변 날씨를" : "곳을";
       showMessage(`${regionName} ${typeName} 반려견 동반 장소 ${data.items.length}${found} 찾았어요.`, "found");
       notice.textContent = data.notice || "";
-      results.append(...data.items.map((item) => makeCard(item, query.get("tone"))));
+      results.append(...data.items.map((item) => makeCard(item, query.get("type"), query.get("tone"))));
       status.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   } catch {
